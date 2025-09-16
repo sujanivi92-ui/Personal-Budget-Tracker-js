@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, select { margin: 5px; }
+    .alert { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>💰 Expense Tracker</h1>
+
+  <div>
+    <label>Amount: <input type="number" id="amount" /></label>
+    <label>Type:
+      <select id="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+    </label>
+    <label>Category:
+      <select id="category">
+        <option value="">Select</option>
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Salary">Salary</option>
+      </select>
+    </label>
+    <button onclick="addTransaction()">Add Transaction</button>
+  </div>
+
+  <div id="alert" class="alert"></div>
+
+  <h3>Transactions</h3>
+  <ul id="transactionList"></ul>
+
+  <h3>Summary</h3>
+  <p>Total Income: <span id="totalIncome">0</span></p>
+  <p>Total Expense: <span id="totalExpense">0</span></p>
+  <p>Net Balance: <span id="netBalance">0</span></p>
+
+  <script>
+    // 🔒 Constants
+    const currencySymbol = "€";
+    const categories = ["Food", "Transport", "Salary"];
+
+    // 🔄 Variables
+    let transactions = [];
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let netBalance = 0;
+    let selectedTransaction = null; // Null example
+
+    // 🧓 Legacy var usage (not recommended)
+    var legacyNote = "This is a legacy variable";
+
+    function addTransaction() {
+      const amountInput = document.getElementById("amount");
+      const typeInput = document.getElementById("type");
+      const categoryInput = document.getElementById("category");
+      const alertBox = document.getElementById("alert");
+
+      const amount = Number(amountInput.value);
+      const type = typeInput.value;
+      const category = categoryInput.value;
+
+      // ✅ Logical + Comparison Operators
+      if (amount <= 0 || category === "") {
+        alertBox.textContent = "Please enter a valid amount and select a category.";
+        return;
+      } else {
+        alertBox.textContent = "";
+      }
+
+      // 🧠 Object + Boolean
+      const transaction = {
+        id: Date.now(),
+        amount: amount,
+        type: type,
+        category: category,
+        date: new Date().toLocaleDateString(),
+        isIncome: type === "income"
+      };
+
+      // ➕ Add to array
+      transactions.push(transaction);
+
+      // 🔢 Mathematical Operators
+      if (transaction.isIncome) {
+        totalIncome += amount;
+      } else {
+        totalExpense += amount;
+      }
+
+      netBalance = totalIncome - totalExpense;
+
+      // 🚨 Overspending Alert
+      if (netBalance < 0) {
+        alertBox.textContent = "Warning: You are overspending!";
+      }
+
+      updateUI();
+      amountInput.value = "";
+      categoryInput.value = "";
+    }
+
+    function updateUI() {
+      const list = document.getElementById("transactionList");
+      list.innerHTML = "";
+
+      transactions.forEach(tx => {
+        const item = document.createElement("li");
+        item.textContent = `${tx.date} - ${tx.category} - ${tx.type} - ${currencySymbol}${tx.amount}`;
+        list.appendChild(item);
+      });
+
+      document.getElementById("totalIncome").textContent = currencySymbol + totalIncome;
+      document.getElementById("totalExpense").textContent = currencySymbol + totalExpense;
+      document.getElementById("netBalance").textContent = currencySymbol + netBalance;
+    }
+  </script>
+</body>
+</html>
